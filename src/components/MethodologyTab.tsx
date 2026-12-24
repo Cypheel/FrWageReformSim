@@ -1056,7 +1056,7 @@ function SectionCard({
   return (
     <section
       id={`methodo-${meta.id}`}
-      className={`scroll-mt-20 overflow-hidden rounded-xl border shadow-xs ${
+      className={`scroll-mt-32 overflow-hidden rounded-xl border shadow-xs xl:scroll-mt-20 ${
         isAmber
           ? 'border-amber-200 bg-amber-50/40'
           : 'border-slate-200 bg-white'

@@ -20,12 +20,12 @@ import {
   type SimulatorTabId,
 } from './utils/urlState';
 
-const TABS: Array<{ id: SimulatorTabId; label: string }> = [
-  { id: 'individual', label: '1. Courbes individuelles (1–5 SMIC)' },
-  { id: 'rgdu', label: '2. Focus « Effet d’aubaine RGDU »' },
-  { id: 'companies', label: '3. Comparateur Entreprises' },
-  { id: 'macro', label: '4. Bilan Macro (APU)' },
-  { id: 'methodology', label: '5. Méthodologie' },
+const TABS: Array<{ id: SimulatorTabId; label: string; shortLabel: string }> = [
+  { id: 'individual', label: '1. Courbes individuelles', shortLabel: '1. Courbes' },
+  { id: 'rgdu', label: '2. Focus RGDU', shortLabel: '2. RGDU' },
+  { id: 'companies', label: '3. Entreprises', shortLabel: '3. Entreprises' },
+  { id: 'macro', label: '4. Bilan Macro (APU)', shortLabel: '4. Macro' },
+  { id: 'methodology', label: '5. Méthodologie', shortLabel: '5. Méthodo' },
 ];
 
 const DEFAULT_SHAREABLE_STATE: ShareableSimulatorState = {
@@ -230,78 +230,87 @@ export function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Barre d'onglets + actions Partage / Export */}
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 lg:px-8">
-            <div className="flex min-w-0 flex-1 items-center gap-2">
+          <div className="flex flex-col gap-2 px-3 py-2.5 sm:px-4 lg:px-8 xl:flex-row xl:items-center xl:justify-between">
+            {/* Actions (Paramètres sur mobile + Lien / CSV / JSON) : ligne 1 sur mobile, droite sur xl+ */}
+            <div className="flex items-center justify-between gap-2 xl:order-2 xl:shrink-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="shrink-0 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 lg:hidden"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 lg:hidden"
               >
-                Paramètres
+                <span aria-hidden="true">☰</span>
+                <span>Paramètres</span>
               </button>
 
-              <nav
-                className="flex min-w-0 flex-1 gap-1 overflow-x-auto whitespace-nowrap"
-                aria-label="Onglets"
-              >
-                {TABS.map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                        isActive
-                          ? 'bg-slate-900 text-white'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleCopyScenarioLink}
-                className={`whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
-                  copyStatus === 'copied'
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900'
-                }`}
-                title="Copier l’URL contenant tous les paramètres de la réforme active"
-              >
-                {copyStatus === 'copied'
-                  ? 'Lien copié ✓'
-                  : copyStatus === 'error'
-                    ? 'Échec copie'
-                    : 'Copier le lien du scénario'}
-              </button>
-
-              <div className="flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white text-xs">
+              <div className="ml-auto flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => handleExport('csv')}
-                  className="px-2.5 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
-                  title="Exporter les résultats de l’onglet actif en CSV (compatible Excel)"
+                  onClick={handleCopyScenarioLink}
+                  className={`whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                    copyStatus === 'copied'
+                      ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
+                  title="Copier l’URL contenant tous les paramètres de la réforme active"
                 >
-                  CSV
+                  {copyStatus === 'copied' ? (
+                    'Lien copié ✓'
+                  ) : copyStatus === 'error' ? (
+                    'Échec copie'
+                  ) : (
+                    <>
+                      <span className="sm:hidden">Lien</span>
+                      <span className="hidden sm:inline">Copier le lien du scénario</span>
+                    </>
+                  )}
                 </button>
-                <span className="h-4 w-px bg-slate-200" />
-                <button
-                  type="button"
-                  onClick={() => handleExport('json')}
-                  className="px-2.5 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
-                  title="Exporter les résultats de l’onglet actif en JSON"
-                >
-                  JSON
-                </button>
+
+                <div className="flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white text-xs">
+                  <button
+                    type="button"
+                    onClick={() => handleExport('csv')}
+                    className="px-2.5 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
+                    title="Exporter les résultats de l’onglet actif en CSV (compatible Excel)"
+                  >
+                    CSV
+                  </button>
+                  <span className="h-4 w-px bg-slate-200" />
+                  <button
+                    type="button"
+                    onClick={() => handleExport('json')}
+                    className="px-2.5 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
+                    title="Exporter les résultats de l’onglet actif en JSON"
+                  >
+                    JSON
+                  </button>
+                </div>
               </div>
             </div>
+
+            {/* Barre d'onglets : pleine largeur dédiée sur mobile/tablette, alignée à gauche sur xl+ */}
+            <nav
+              className="flex w-full flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2 sm:flex-nowrap sm:gap-1 sm:overflow-x-auto sm:whitespace-nowrap xl:order-1 xl:w-auto xl:min-w-0 xl:flex-1 xl:border-t-0 xl:pt-0"
+              aria-label="Onglets"
+            >
+              {TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 sm:py-2 ${
+                      isActive
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-slate-100/80 text-slate-700 hover:bg-slate-100 hover:text-slate-900 sm:bg-transparent sm:text-slate-600'
+                    }`}
+                  >
+                    <span className="sm:hidden">{tab.shortLabel}</span>
+                    <span className="hidden sm:inline">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
           </div>
         </header>
 
